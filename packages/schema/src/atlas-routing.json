@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "videoFamilies": [
+    {
+      "familyKey": "bytedance/seedance-2.0",
+      "label": "Seedance 2.0",
+      "curated": true,
+      "features": {
+        "audioReferences": true,
+        "defaultPorts": { "imageInputs": 3, "videoInputs": 1, "audioInputs": 1 }
+      },
+      "params": {
+        "aspect": { "field": "ratio", "autoValue": "adaptive" },
+        "generatedAudio": { "field": "generate_audio", "defaultOn": true },
+        "duration": {
+          "allowed": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+          "default": 5
+        }
+      },
+      "endpoints": [
+        {
+          "id": "reference-to-video",
+          "suffix": "reference-to-video",
+          "priority": 100,
+          "match": {
+            "anyPresent": ["referenceImages", "referenceVideos", "referenceAudios"]
+          },
+          "fields": {
+            "reference_images": "allImages",
+            "reference_videos": "referenceVideos",
+            "reference_audios": "referenceAudios"
+          },
+          "rules": [
+            {
+              "when": { "present": "referenceAudios" },
+              "requireAny": ["referenceImages", "referenceVideos", "startFrame"],
+              "error": "Seedance audio references require at least one reference image or video."
+            }
+          ]
+        },
+        {
+          "id": "image-to-video",
+          "suffix": "image-to-video",
+          "priority": 50,
+          "match": {
+            "require": ["startFrame"],
+            "nonePresent": ["referenceImages", "referenceVideos", "referenceAudios"]
+          },
+          "fields": {
+            "image": "startFrame",
+            "last_image": "endFrame"
+          }
+        },
+        {
+          "id": "text-to-video",
+          "suffix": "text-to-video",
+          "priority": 0,
+          "match": {},
+          "fields": {}
+        }
+      ]
+    },
+    {
+      "familyKey": "kwaivgi/kling-v3.0-pro",
+      "label": "Kling 3.0",
+      "curated": true,
+      "features": {
+        "audioReferences": false,
+        "defaultPorts": { "imageInputs": 3, "videoInputs": 1, "audioInputs": 0 }
+      },
+      "params": {
+        "aspect": {
+          "field": "aspect_ratio",
+          "exclude": ["adaptive", "auto", "21:9", "4:3", "3:4"]
+        },
+        "generatedAudio": { "field": "sound", "defaultOn": true },
+        "duration": {
+          "allowed": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+          "default": 5
+        }
+      },
+      "endpoints": [
+        {
+          "id": "image-to-video",
+          "suffix": "image-to-video",
+          "priority": 50,
+          "match": {
+            "anyPresent": ["startFrame", "referenceImages", "referenceVideos"]
+          },
+          "fields": {
+            "image": "startFrame",
+            "end_image": "endFrame",
+            "elements": "klingElements"
+          },
+          "rules": [
+            {
+              "when": { "present": "referenceAudios" },
+              "error": "Audio references are not supported for Kling 3.0. Use Seedance 2.0 or enable generated sound."
+            },
+            {
+              "require": ["startFrame"],
+              "error": "Kling 3.0 requires a start frame image on the First frame port."
+            }
+          ]
+        },
+        {
+          "id": "text-to-video",
+          "suffix": "text-to-video",
+          "priority": 0,
+          "match": {},
+          "fields": {},
+          "rules": [
+            {
+              "when": { "anyPresent": ["referenceImages", "referenceVideos", "referenceAudios", "startFrame", "endFrame"] },
+              "error": "Kling 3.0 requires a start frame image when using image or video references."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "imageFamilies": [
+    {
+      "familyKey": "google/nano-banana-2",
+      "label": "Nano Banana 2",
+      "curated": true,
+      "params": { "style": "nanoBanana" },
+      "endpoints": [
+        {
+          "id": "image-to-image",
+          "suffix": "edit",
+          "priority": 50,
+          "match": { "require": ["referenceImages"] },
+          "altSuffixes": ["image-to-image", "reference-to-image"]
+        },
+        {
+          "id": "text-to-image",
+          "suffix": "text-to-image",
+          "priority": 0,
+          "match": { "nonePresent": ["referenceImages"] }
+        }
+      ]
+    },
+    {
+      "familyKey": "google/nano-banana-pro",
+      "label": "Nano Banana Pro",
+      "curated": true,
+      "params": { "style": "nanoBanana" },
+      "endpoints": [
+        {
+          "id": "image-to-image",
+          "suffix": "edit",
+          "priority": 50,
+          "match": { "require": ["referenceImages"] },
+          "altSuffixes": ["image-to-image", "reference-to-image"]
+        },
+        {
+          "id": "text-to-image",
+          "suffix": "text-to-image",
+          "priority": 0,
+          "match": { "nonePresent": ["referenceImages"] }
+        }
+      ]
+    },
+    {
+      "familyKey": "openai/gpt-image-2",
+      "label": "GPT Image 2",
+      "curated": true,
+      "params": { "style": "gptImage" },
+      "endpoints": [
+        {
+          "id": "image-to-image",
+          "suffix": "edit",
+          "priority": 50,
+          "match": { "require": ["referenceImages"] },
+          "altSuffixes": ["image-to-image"]
+        },
+        {
+          "id": "text-to-image",
+          "suffix": "text-to-image",
+          "priority": 0,
+          "match": { "nonePresent": ["referenceImages"] }
+        }
+      ]
+    },
+    {
+      "familyKey": "openai/gpt-image-1-mini",
+      "label": "GPT Image 1 Mini",
+      "curated": true,
+      "params": { "style": "gptImage" },
+      "endpoints": [
+        {
+          "id": "image-to-image",
+          "suffix": "edit",
+          "priority": 50,
+          "match": { "require": ["referenceImages"] },
+          "altSuffixes": ["image-to-image"]
+        },
+        {
+          "id": "text-to-image",
+          "suffix": "text-to-image",
+          "priority": 0,
+          "match": { "nonePresent": ["referenceImages"] }
+        }
+      ]
+    }
+  ]
+}

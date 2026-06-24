@@ -1,0 +1,17 @@
+{
+  "name": "templit-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npx --yes concurrently -n web,worker -c blue,magenta \"npm run dev:web\" \"npm run dev:worker\"",
+    "dev:web": "npm run dev -w @templit/web",
+    "dev:worker": "npm run dev -w @templit/worker",
+    "build": "npm run build -w @templit/web",
+    "start": "npx --yes concurrently -n web,worker -c blue,magenta \"npm run start -w @templit/web\" \"npm run start -w @templit/worker\"",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

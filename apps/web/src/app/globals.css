@@ -1,0 +1,789 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-canvas text-ink antialiased;
+}
+
+/* ── Shared UI primitives ─────────────────────────────────────────── */
+
+.btn {
+  @apply inline-flex items-center gap-2 rounded-lg border border-line bg-card px-3 py-1.5 text-sm
+    text-ink transition-colors hover:bg-card-2 disabled:cursor-not-allowed disabled:opacity-40;
+}
+
+.btn-primary {
+  @apply border-accent/40 bg-accent/15 text-accent hover:bg-accent/25;
+}
+
+.input {
+  @apply w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink
+    placeholder:text-ink-dim focus:border-accent/60 focus:outline-none;
+}
+
+.panel {
+  @apply rounded-xl border border-line bg-panel;
+}
+
+/* ── React Flow dark theme ────────────────────────────────────────── */
+
+.react-flow {
+  background: theme('colors.canvas');
+}
+
+.react-flow__attribution {
+  background: transparent;
+  color: #3a3a42;
+}
+
+.react-flow__minimap {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid theme('colors.line');
+}
+
+.react-flow__handle {
+  width: 11px;
+  height: 11px;
+  border-width: 2px;
+  border-color: theme('colors.canvas');
+}
+
+/* Scalar ports — filled dot (single value). */
+.react-flow__handle.templit-handle-scalar {
+  background: #101013;
+}
+
+/* Array ports — hollow ring (collection of values). */
+.react-flow__handle.templit-handle-array {
+  background: transparent;
+  border-width: 2.5px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+.react-flow__node.selected .templit-card {
+  border-color: theme('colors.accent');
+}
+
+/* Middle-mouse pan on empty canvas */
+.react-flow__pane {
+  cursor: default;
+}
+
+.react-flow__pane.dragging {
+  cursor: grabbing !important;
+}
+
+/* Marquee selection (drag on empty canvas) */
+.react-flow__selection {
+  background: rgba(192, 132, 252, 0.08);
+  border: 1px dashed rgba(192, 132, 252, 0.55);
+  border-radius: 4px;
+}
+
+/* Multi-select: no visible group box (per-node selection rings stay) */
+.react-flow__nodesselection-rect {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Templit nodes — card-sized bounds; ports sit outside via absolute layout. */
+.react-flow__node.templit-flow-node,
+.react-flow__node:has(> .templit-node) {
+  pointer-events: none;
+  overflow: visible;
+}
+
+.templit-node {
+  overflow: visible;
+}
+
+.react-flow__node.templit-flow-node .templit-node,
+.react-flow__node:has(> .templit-node) .templit-node,
+.react-flow__node.templit-flow-node .templit-port-column,
+.react-flow__node:has(> .templit-node) .templit-port-column,
+.react-flow__node.templit-flow-node .templit-port-grid,
+.react-flow__node:has(> .templit-node) .templit-port-grid {
+  pointer-events: none;
+}
+
+.react-flow__node.templit-flow-node .templit-card,
+.react-flow__node:has(> .templit-node) .templit-card {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.react-flow__node.draggable.dragging .templit-card,
+.react-flow__node.draggable.dragging:has(> .templit-node) .templit-card {
+  cursor: grabbing;
+}
+
+.react-flow__node.templit-flow-node .react-flow__handle,
+.react-flow__node:has(> .templit-node) .react-flow__handle {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.templit-connecting .react-flow__node:has(.templit-node-dimmed) .templit-card,
+.templit-connecting .react-flow__node:has(.templit-node-dimmed) .react-flow__handle {
+  pointer-events: none;
+}
+
+/* Port labels — staggered fade; reveal only on card/handle hover or selection */
+.templit-port-label {
+  --port-stagger: 60ms;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease-in-out;
+  transition-delay: calc(var(--port-reverse-index, 0) * var(--port-stagger));
+}
+
+.react-flow__node:has(.templit-card:hover) .templit-port-label,
+.react-flow__node:has(.templit-media-node:hover) .templit-port-label,
+.react-flow__node:has(.react-flow__handle:hover) .templit-port-label,
+.react-flow__node.selected .templit-port-label {
+  opacity: 1;
+  transition-delay: calc(var(--port-index, 0) * var(--port-stagger));
+}
+
+/* Wire drag — highlight compatible ports, soften everything else */
+.templit-connecting .react-flow__edges {
+  opacity: 0.32;
+  transition: opacity 200ms ease-in-out;
+}
+
+.templit-connecting .templit-port-label.templit-port-compatible {
+  opacity: 1;
+  transition-delay: calc(var(--port-index, 0) * var(--port-stagger));
+}
+
+.templit-connecting .templit-port-label.templit-port-incompatible {
+  opacity: 0;
+}
+
+.templit-connecting .react-flow__node:has(.templit-card:hover) .templit-port-label.templit-port-incompatible,
+.templit-connecting .react-flow__node:has(.react-flow__handle:hover) .templit-port-label.templit-port-incompatible,
+.templit-connecting .react-flow__node.selected .templit-port-label.templit-port-incompatible {
+  opacity: 0;
+}
+
+.templit-connecting .react-flow__handle.templit-port-incompatible {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.templit-connecting .react-flow__handle.templit-port-compatible {
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.2);
+}
+
+.templit-connecting .react-flow__handle.templit-port-origin {
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.35);
+}
+
+.templit-connecting .templit-node-dimmed {
+  opacity: 0.42;
+  filter: brightness(0.72);
+  transition: opacity 200ms ease-in-out, filter 200ms ease-in-out;
+}
+
+.templit-connecting .templit-add-input-compatible {
+  opacity: 1;
+  text-shadow: 0 0 12px rgba(192, 132, 252, 0.45);
+}
+
+/* Wire detach — hotspots on the stroke (see TemplitEdge), not port clusters. */
+.react-flow__edgeupdater {
+  display: none;
+  pointer-events: none;
+}
+
+.templit-wire-detach {
+  fill: transparent;
+  stroke: transparent;
+  pointer-events: all;
+  cursor: grab;
+}
+
+.templit-connecting .templit-wire-detach {
+  cursor: grabbing;
+}
+
+/* Power-cord stub on the edge; hide duplicate RF connection line. */
+.templit-wire-reconnect .react-flow__connectionline {
+  display: none;
+}
+
+.react-flow__edge.selectable {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .templit-port-label {
+    transition: none;
+  }
+
+  .templit-connecting .templit-node-dimmed,
+  .templit-connecting .react-flow__edges {
+    transition: none;
+  }
+}
+
+/* Node status rings */
+.templit-card.status-running {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 1px #60a5fa66, 0 0 24px #60a5fa22;
+}
+
+.templit-card.status-failed {
+  border-color: #f8717188;
+}
+
+.react-flow__node.selected .templit-card.status-succeeded,
+.templit-media-node:hover .templit-card.status-succeeded {
+  border-color: #34d39988;
+}
+
+/* Media generator nodes — filled preview, controls on hover */
+.templit-media-scrim {
+  height: 62%;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.65) 30%,
+    rgba(0, 0, 0, 0.2) 55%,
+    transparent 100%
+  );
+}
+
+.templit-media-node:hover .templit-media-scrim,
+.templit-media-node:focus-within .templit-media-scrim,
+.react-flow__node.selected .templit-media-scrim {
+  opacity: 1;
+}
+
+.templit-media-body {
+  container-type: size;
+}
+
+.templit-media-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 10px 8px;
+}
+
+.templit-media-prompt {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  flex: 0 1 auto;
+  order: 1;
+  transition:
+    grid-template-rows 200ms ease,
+    opacity 180ms ease;
+}
+
+.templit-media-prompt-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.templit-media-node:hover .templit-media-prompt,
+.templit-media-node:focus-within .templit-media-prompt,
+.react-flow__node.selected .templit-media-prompt {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.templit-media-node:hover .templit-media-prompt-inner,
+.templit-media-node:focus-within .templit-media-prompt-inner,
+.react-flow__node.selected .templit-media-prompt-inner {
+  max-height: min(50cqh, 11rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.templit-media-prompt textarea {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.react-flow__node:has(> .templit-node) .templit-media-prompt,
+.react-flow__node:has(> .templit-node) .templit-media-prompt-inner,
+.react-flow__node:has(> .templit-node) .mention-editor-shell,
+.react-flow__node:has(> .templit-node) .mention-editor-content {
+  cursor: text;
+}
+
+.templit-media-node:focus-within .templit-media-prompt-inner {
+  max-height: min(58cqh, 13rem);
+}
+
+/* Text media node — square card, prompt always visible with scroll */
+.templit-media-node-prompt-pinned .templit-media-scrim {
+  display: none;
+}
+
+.templit-media-node-prompt-pinned .templit-media-footer {
+  top: 0;
+  bottom: 0;
+  justify-content: stretch;
+  padding: 14px 12px 16px;
+}
+
+.templit-media-node-prompt-pinned .templit-media-prompt {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.templit-media-node-prompt-pinned .templit-media-prompt-inner {
+  flex: 1;
+  min-height: 0;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.templit-media-node-prompt-pinned:focus-within .templit-media-prompt-inner {
+  max-height: 100%;
+}
+
+.templit-media-node-prompt-pinned .mention-editor-shell {
+  min-height: 100%;
+  height: 100%;
+}
+
+.templit-media-node-prompt-pinned .mention-editor-content {
+  min-height: 100%;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.templit-utility-media-body {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 14px 12px 3.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.templit-utility-media-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.5rem 3.5rem;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.templit-utility-media-content {
+  white-space: pre-wrap;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.templit-utility-indexed-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.templit-utility-indexed-row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.templit-utility-indexed-index {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.templit-utility-indexed-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.templit-media-toolbar {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  flex: 0 0 auto;
+  order: 2;
+  transition:
+    grid-template-rows 200ms ease,
+    opacity 180ms ease;
+}
+
+.templit-media-toolbar-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.templit-media-node:hover .templit-media-toolbar-inner,
+.templit-media-node:focus-within .templit-media-toolbar-inner,
+.react-flow__node.selected .templit-media-toolbar-inner {
+  overflow: visible;
+}
+
+.media-run-cluster {
+  contain: layout style;
+}
+
+.templit-media-node:hover .templit-media-toolbar,
+.templit-media-node:focus-within .templit-media-toolbar,
+.react-flow__node.selected .templit-media-toolbar {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.templit-media-overlay {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.templit-media-node:hover .templit-media-overlay,
+.templit-media-node:focus-within .templit-media-overlay,
+.react-flow__node.selected .templit-media-overlay {
+  opacity: 1;
+}
+
+.templit-media-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.35) 0%,
+    transparent 30%,
+    transparent 100%
+  );
+}
+
+.templit-media-overlay > * {
+  pointer-events: none;
+}
+
+.templit-media-overlay .pointer-events-auto {
+  pointer-events: auto;
+}
+
+.media-playback-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 8px;
+  height: 8px;
+  margin-top: -3px;
+  border-radius: 9999px;
+  border: none;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.media-playback-range::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  border: none;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.media-playback-range::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+.media-playback-range::-moz-range-track {
+  height: 2px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+.media-playhead,
+.media-playback-fill {
+  will-change: left, width;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .templit-media-scrim,
+  .templit-media-toolbar,
+  .templit-media-prompt,
+  .templit-media-overlay {
+    transition: none;
+  }
+}
+
+.mention-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 6px 1px 1px;
+  font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
+  color: rgb(220, 252, 180);
+  vertical-align: baseline;
+  user-select: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.mention-chip-fixed,
+.mention-pill-inline {
+  width: 104px;
+  height: 1.35em;
+  max-width: 104px;
+}
+
+.mention-pill-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0 6px 0 1px;
+  font-size: inherit;
+  font-weight: 500;
+  line-height: 1;
+  color: rgb(220, 252, 180);
+  vertical-align: -0.12em;
+  user-select: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-sizing: border-box;
+  overflow: hidden;
+  cursor: pointer;
+  margin: 0 1px;
+}
+
+.mention-pill-inline .mention-chip-preview {
+  position: relative;
+}
+
+.mention-pill-inline .mention-pill-hit-remove {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(220, 38, 38, 0.85);
+  color: white;
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: opacity 120ms ease;
+}
+
+.mention-pill-inline:hover .mention-chip-preview img {
+  opacity: 0;
+}
+
+.mention-pill-inline:hover .mention-pill-hit-remove {
+  opacity: 1;
+}
+
+.mention-pill-inline:hover .mention-pill-hit-remove:hover {
+  background: rgba(220, 38, 38, 1);
+}
+
+.mention-chip-preview {
+  height: 1.05em;
+  width: 1.05em;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mention-chip-preview img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.mention-chip-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mention-pill-inline:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.hf-element-pill-inline {
+  color: rgb(221, 214, 254);
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(167, 139, 250, 0.35);
+}
+
+.hf-element-pill-inline:hover {
+  background: rgba(139, 92, 246, 0.28);
+  border-color: rgba(196, 181, 253, 0.45);
+}
+
+.hf-element-chip-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(139, 92, 246, 0.35);
+  color: rgb(237, 233, 254);
+  font-weight: 600;
+}
+
+.hf-element-chip-preview img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.templit-node-ref-highlight .templit-card,
+.templit-node-ref-highlight.templit-media-node .templit-media-card {
+  box-shadow:
+    0 0 0 2px rgba(196, 181, 253, 0.85),
+    0 0 24px rgba(139, 92, 246, 0.35);
+}
+
+.templit-workflow-hub .templit-card,
+.templit-workflow-hub .templit-card > div {
+  overflow: visible !important;
+}
+
+.templit-workflow-hub-node .react-flow__node {
+  overflow: visible;
+}
+
+.react-flow__node:has(.templit-router-node) {
+  overflow: visible;
+}
+
+.templit-workflow-hub-node {
+  z-index: 2;
+}
+
+.templit-workflow-hub .templit-card {
+  border-radius: 12px;
+  border-width: 2px;
+  border-style: dashed;
+}
+
+.templit-workflow-hub--inputs .templit-card {
+  border-color: rgba(251, 146, 60, 0.55);
+  background: linear-gradient(145deg, rgba(251, 146, 60, 0.08), rgba(15, 15, 20, 0.92));
+  box-shadow:
+    0 0 0 1px rgba(251, 146, 60, 0.12),
+    0 8px 32px rgba(251, 146, 60, 0.08);
+}
+
+.templit-workflow-hub--outputs .templit-card {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: linear-gradient(145deg, rgba(52, 211, 153, 0.08), rgba(15, 15, 20, 0.92));
+  box-shadow:
+    0 0 0 1px rgba(52, 211, 153, 0.12),
+    0 8px 32px rgba(52, 211, 153, 0.08);
+}
+
+.templit-workflow-hub-node .react-flow__handle {
+  width: 10px;
+  height: 10px;
+}
+
+.templit-hub-drop-line {
+  flex: 0 0 2px;
+  height: 2px;
+  margin: -1px 0;
+  border-radius: 1px;
+  background: rgba(196, 181, 253, 0.95);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.55);
+  pointer-events: none;
+}
+
+.react-flow__edge.templit-edge-ref-highlight .react-flow__edge-path {
+  stroke: rgb(196, 181, 253) !important;
+  stroke-width: 2.5px !important;
+  filter: drop-shadow(0 0 4px rgba(139, 92, 246, 0.6));
+}
+
+.mention-editor-shell {
+  direction: ltr;
+  min-height: 1.25rem;
+}
+
+.mention-editor-content {
+  direction: ltr;
+  unicode-bidi: isolate;
+  cursor: text;
+  line-height: 1.375;
+  min-height: 1.375rem;
+}
+
+.mention-text-run {
+  direction: ltr;
+  unicode-bidi: isolate;
+  vertical-align: baseline;
+}
+
+.mention-editor-placeholder {
+  direction: ltr;
+}
+
+.mention-pill-inline {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
